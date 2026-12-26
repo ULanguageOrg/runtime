@@ -9460,3 +9460,8 @@ static inline void u_list_push_UTree_ptr(UList_UTree* l, UTree* v) {
 #ifdef PX_SELFHOST
 #include "px_runtime.h"
 #endif
+
+/* Tree performance optimization — hash-accelerated field lookup.
+ * Replaces O(n) strcmp with interned pointer comparison + hash index.
+ * Disable with -DU_TREE_OPT_DISABLE. Profile with -DU_TREE_PROFILE. */
+#include "u_tree_opt.h"
