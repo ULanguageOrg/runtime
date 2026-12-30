@@ -357,15 +357,18 @@ static inline int64_t px_interrupted(void) {
 }
 
 static inline int64_t px_exited(int64_t status) {
-    return WIFEXITED((int)status);
+    int s = (int)status;
+    return WIFEXITED(s);
 }
 
 static inline int64_t px_exitcode(int64_t status) {
-    return WEXITSTATUS((int)status);
+    int s = (int)status;
+    return WEXITSTATUS(s);
 }
 
 static inline int64_t px_termsig(int64_t status) {
-    return WTERMSIG((int)status);
+    int s = (int)status;
+    return WTERMSIG(s);
 }
 
 /* ── Time ───────────────────────────────────────────────────────────── */
@@ -473,7 +476,10 @@ static inline int64_t px_bigread(int64_t p, int64_t s) {
     return mp_read_radix((mp_int*)(intptr_t)p, (const char*)(intptr_t)s, 10);
 }
 static inline int64_t px_biglen(int64_t p, int64_t out) {
-    return mp_radix_size((mp_int*)(intptr_t)p, 10, (int*)(intptr_t)out);
+    size_t sz;
+    mp_err err = mp_radix_size((mp_int*)(intptr_t)p, 10, &sz);
+    if (out) *(int64_t*)(intptr_t)out = (int64_t)sz;
+    return err;
 }
 static inline int64_t px_bigtext(int64_t p, int64_t buf, int64_t size) {
     return mp_to_radix((mp_int*)(intptr_t)p, (char*)(intptr_t)buf, (size_t)size, NULL, 10);
